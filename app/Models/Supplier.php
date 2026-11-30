@@ -3,12 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-<<<<<<< HEAD
-
-class Supplier extends Model
-{
-    //
-=======
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Supplier extends Model
@@ -19,5 +13,4 @@ class Supplier extends Model
     {
         return $this->hasMany(StockMutation::class);
     }
->>>>>>> feat/database-orm
 }
