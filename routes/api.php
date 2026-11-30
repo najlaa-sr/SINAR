@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\StockMutationController;
 use App\Http\Controllers\Api\SupplierController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,9 +20,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/locations', [LocationController::class, 'index']);
         Route::get('/locations/{id}', [LocationController::class, 'show']);
-       
+
         Route::get('/suppliers', [SupplierController::class, 'index']);
         Route::get('/suppliers/{id}', [SupplierController::class, 'show']);
+
+        Route::get('/items', [ItemController::class, 'index']);
+        Route::get('/items/{id}', [ItemController::class, 'show']);
+
+        Route::get('/mutations', [StockMutationController::class, 'index']);
+        Route::get('/mutations/{id}', [StockMutationController::class, 'show']);
     });
 
     // Akses tambah/ubah/hapus (POST, PUT, DELETE) khusus admin

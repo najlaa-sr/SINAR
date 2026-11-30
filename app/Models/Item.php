@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,8 +38,21 @@ class Item extends Model
         return $this->belongsTo(Location::class);
     }
 
-    public function mutations(): HasMany
+    public function stockMutations(): HasMany
     {
         return $this->hasMany(StockMutation::class);
+    }
+
+    /**
+     * Filter barang dengan stok menipis: stock <= minimum_stock
+     */
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->whereColumn('stock', '<=', 'minimum_stock');
+    }
+
+    public function getIsLowStockAttribute(): bool
+    {
+        return $this->stock <= $this->minimum_stock;
     }
 }
