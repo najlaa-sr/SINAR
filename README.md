@@ -36,43 +36,86 @@
 
 ---
 
-## Struktur Basis Data (5 Tabel Bisnis Utama)
+## Prasyarat Sistem
 
-Selain tabel bawaan `users` (dengan penambahan kolom `role`), sistem menggunakan 5 tabel bisnis yang saling berelasi:
+Pastikan perangkat lokal Anda telah terpasang perangkat lunak berikut sebelum memulai instalasi:
 
-* **`categories`**: `id`, `code`, `name`, `description`
-* **`locations`**: `id`, `code`, `name`, `floor_or_building`
-* **`suppliers`**: `id`, `name`, `contact_person`, `phone`, `address`
-* **`items`**: `id`, `category_id` (FK), `location_id` (FK), `sku`, `name`, `unit`, `stock`, `minimum_stock`, `condition`
-* **`stock_mutations`**: `id`, `reference_no`, `item_id` (FK), `user_id` (FK), `supplier_id` (FK nullable), `from_location_id` (FK nullable), `to_location_id` (FK nullable), `type`, `quantity`, `mutation_date`, `notes`
+- **PHP** $\ge 8.2$ (beserta ekstensi standar Laravel seperti `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`)
+- **Composer** $\ge 2.x$
+- **MySQL** $\ge 8.0$ atau **MariaDB** $\ge 10.4$
+- **Git**
+- **Postman** (opsional, untuk pengujian API menggunakan koleksi yang tersedia)
 
 ---
 
-## Daftar Endpoint RESTful API
+## Cara Setup & Menjalankan Aplikasi
 
-| Method | Endpoint | Deskripsi | Hak Akses |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/login` | Autentikasi masuk pengguna | Publik |
-| `POST` | `/api/logout` | Keluar dari sesi pengguna | Admin & Petugas |
-| `GET` | `/api/categories` | Menampilkan daftar kategori perlengkapan | Admin & Petugas |
-| `POST` | `/api/categories` | Menambahkan kategori baru | Admin |
-| `PUT` | `/api/categories/{id}` | Memperbarui data kategori | Admin |
-| `DELETE` | `/api/categories/{id}` | Menghapus kategori | Admin |
-| `GET` | `/api/locations` | Menampilkan daftar lokasi/ruang studio | Admin & Petugas |
-| `POST` | `/api/locations` | Menambahkan lokasi baru | Admin |
-| `PUT` | `/api/locations/{id}` | Memperbarui data lokasi | Admin |
-| `DELETE` | `/api/locations/{id}` | Menghapus lokasi | Admin |
-| `GET` | `/api/suppliers` | Menampilkan daftar pemasok/vendor | Admin & Petugas |
-| `POST` | `/api/suppliers` | Menambahkan pemasok baru | Admin |
-| `PUT` | `/api/suppliers/{id}` | Memperbarui data pemasok | Admin |
-| `DELETE` | `/api/suppliers/{id}` | Menghapus pemasok | Admin |
-| `GET` | `/api/items` | Daftar perlengkapan studio (mendukung filter `?low_stock=1`) | Admin & Petugas |
-| `POST` | `/api/items` | Menambahkan perlengkapan studio baru | Admin |
-| `GET` | `/api/items/{id}` | Detail perlengkapan studio beserta riwayat mutasinya | Admin & Petugas |
-| `PUT` | `/api/items/{id}` | Memperbarui data perlengkapan studio | Admin |
-| `DELETE` | `/api/items/{id}` | Menghapus data perlengkapan studio | Admin |
-| `GET` | `/api/mutations` | Menampilkan riwayat transaksi mutasi stok | Admin & Petugas |
-| `POST` | `/api/mutations` | Mencatat transaksi mutasi baru (`masuk`, `keluar`, `pindah`) | Admin & Petugas |
+Ikuti langkah-langkah berikut untuk menyiapkan dan menjalankan proyek **SINAR** di lingkungan lokal:
+
+### 1. Clone Repositori
+```bash
+git clone https://github.com/najlaa-sr/SINAR.git
+cd SINAR
+```
+
+### 2. Instal Dependensi PHP
+```bash
+composer install
+```
+
+### 3. Konfigurasi File Environment (`.env`)
+Salin berkas `.env.example` menjadi `.env`, lalu buat *application key* Laravel:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+*(Untuk pengguna Windows Command Prompt/PowerShell, Anda dapat menggunakan perintah `copy .env.example .env`)*
+
+### 4. Konfigurasi Database
+1. Buat database baru di MySQL/MariaDB (misalnya dengan nama `sinar_db`).
+2. Buka berkas `.env` dan sesuaikan pengaturan koneksi database Anda:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=sinar_db
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+### 5. Jalankan Migrasi & Seeder Database
+Jalankan perintah berikut untuk membuat seluruh tabel beserta data awal (*dummy* akun admin, petugas, kategori, lokasi, pemasok, dan barang studio):
+```bash
+php artisan migrate --seed
+```
+
+### 6. Jalankan Server Pengembangan Lokal
+```bash
+php artisan serve
+```
+Aplikasi API akan berjalan secara default di alamat **`http://127.0.0.1:8000`**.
+
+---
+
+## Akun Pengujian Default (Hasil Seeder)
+
+Setelah menjalankan `php artisan migrate --seed`, Anda dapat menguji endpoint login (`POST /api/login`) menggunakan kredensial berikut:
+
+| Peran (*Role*) | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@sinar.local` | `password123` |
+| **Petugas** | `petugas@sinar.local` | `password123` |
+
+*(Sesuaikan kredensial di atas apabila Anda mengubah data pada berkas `database/seeders/`)*
+
+---
+
+## Pengujian API Menggunakan Postman
+
+1. Impor berkas koleksi **`SINAR_Tahap_6.postman_collection.json`** ke dalam Postman.
+2. Pada tab **Variables** koleksi, pastikan `base_url` bernilai `http://127.0.0.1:8000`.
+3. Jalankan request **`Auth > Login`** untuk mendapatkan *Bearer Token* Sanctum (token akan otomatis tersimpan ke variabel koleksi `{{token}}`).
+4. Jalankan request lainnya pada folder **Items**, **Categories**, **Locations**, **Suppliers**, dan **Mutations**.
 
 ---
 
@@ -83,3 +126,9 @@ Selain tabel bawaan `users` (dengan penambahan kolom `role`), sistem menggunakan
 * **Basis Data:** MySQL / MariaDB
 * **Pengujian API:** Postman Collection
 * **Version Control:** Git & GitHub (Single Branch Workflow: `main`)
+
+## Dokumentasi Proyek
+
+- [Logbook Kontribusi Anggota & Catatan AI (Milestone 1 - UTS)](docs/logbook.md)
+- [Entity Relationship Diagram (ERD) & Skema Database](docs/erd.md)
+- [Koleksi Postman API Tahap 6 (21 Endpoints)](SINAR_Tahap_6.postman_collection.json)
