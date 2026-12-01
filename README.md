@@ -1,4 +1,4 @@
-# SINAR — Sistem Informasi Inventaris Perlengkapan Studio
+# ✨ SINAR — Sistem Informasi Inventaris Perlengkapan Studio
 
 **SINAR** adalah aplikasi web dan layanan RESTful API berbasis **Laravel** serta **MySQL/MariaDB** untuk mengelola inventaris barang perlengkapan studio (kamera, lensa, *lighting*, audio, *tripod*, dan aksesori pendukung) serta mencatat riwayat mutasi stok antar-ruang produksi. Proyek ini dikembangkan untuk memenuhi **Milestone 1 (UTS)** pada mata kuliah **Pengembangan Web**.
 
@@ -8,11 +8,11 @@
 
 | No | Nama Lengkap | NIM | Peran | Tanggung Jawab Utama |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Najla Salsabila Ridwan** | `SI2512004` | Project Coordinator & Documentation Lead (PIC) | Manajemen repositori GitHub & rilis tag `uts-v1.0`, penyusunan proposal, `README.md`, dokumen kebutuhan/ERD, logbook kontribusi, catatan AI, serta pengumpulan LMS. |
+| 1 | **Muh. Farid Alfarizi H.** | `SI2512002` | Database & ORM Lead | Perancangan ERD, struktur basis data 5 tabel inti (*migration*), pengisian data uji sintetis (*seeder*), dan relasi Eloquent ORM. |
 | 2 | **Nurianti Sine** | `SI2512010` | Backend Developer — Autentikasi & Master Data | Integrasi login/logout, pengaturan hak akses peran (`admin` & `petugas`), validasi input, serta pengelolaan kategori dan lokasi/ruang studio. |
 | 3 | **Muh. Akbar Sapar** | `SI2512001` | Backend Developer — Modul Barang & Mutasi Stok | Pengelolaan katalog perlengkapan studio, logika pencatatan mutasi stok (`masuk`, `keluar`, `pindah`), validasi kecukupan stok, dan transaksi database atomik. |
 | 4 | **Marwah Akhiratul** | `SI2512008` | Backend & API QA — Pemasok & Pengujian API | Pengelolaan data pemasok/vendor, fitur riwayat mutasi & filter stok menipis, serta pengujian menyeluruh seluruh *endpoint* API melalui Postman. |
-| 5 | **Muh. Farid Alfarizi H.** | `SI2512002` | Database & ORM Lead | Perancangan ERD, struktur basis data 5 tabel inti (*migration*), pengisian data uji sintetis (*seeder*), dan relasi Eloquent ORM. |
+| 5 | **Najla Salsabila Ridwan** | `SI2512004` | PIC, Backend Dev: Master Pemasok & Dokumentasi | Manajemen repositori GitHub & rilis tag `uts-v1.0`, penyusunan proposal, `README.md`, dokumen kebutuhan/ERD, logbook kontribusi, catatan AI, serta pengumpulan LMS. |
 
 ---
 
