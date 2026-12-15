@@ -17,11 +17,16 @@ class SupplierController extends Controller
         $query = Supplier::query();
 
         if ($request->filled('search')) {
-            $search = $request->string('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%");
-            });
+            $search = trim((string) $request->string('search'));
+
+            if ($search !== '') {
+                $escapedSearch = addcslashes($search, '%_\\');
+
+                $query->where(function ($q) use ($escapedSearch) {
+                    $q->where('name', 'like', "%{$escapedSearch}%")
+                        ->orWhere('code', 'like', "%{$escapedSearch}%");
+                });
+            }
         }
 
         $suppliers = $query->latest()->paginate($request->integer('per_page', 15));
