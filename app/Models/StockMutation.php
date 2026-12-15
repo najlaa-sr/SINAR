@@ -20,13 +20,11 @@ class StockMutation extends Model
         'to_location_id',
         'type',
         'quantity',
-        'mutation_date',
         'notes',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
-        'mutation_date' => 'date',
     ];
 
     public function item(): BelongsTo
@@ -34,14 +32,14 @@ class StockMutation extends Model
         return $this->belongsTo(Item::class);
     }
 
-    public function supplier(): BelongsTo
-    {
-        return $this->belongsTo(Supplier::class);
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     public function fromLocation(): BelongsTo
@@ -54,11 +52,12 @@ class StockMutation extends Model
         return $this->belongsTo(Location::class, 'to_location_id');
     }
 
-    public function scopeFilter(Builder $query, array $filters): Builder
+    public function scopeByType(Builder $query, ?string $type): Builder
     {
-        return $query
-            ->when($filters['item_id'] ?? null, fn (Builder $q, $itemId) => $q->where('item_id', $itemId))
-            ->when($filters['supplier_id'] ?? null, fn (Builder $q, $supplierId) => $q->where('supplier_id', $supplierId))
-            ->when($filters['type'] ?? null, fn (Builder $q, $type) => $q->where('type', $type));
+        if (blank($type)) {
+            return $query;
+        }
+
+        return $query->where('type', $type);
     }
 }

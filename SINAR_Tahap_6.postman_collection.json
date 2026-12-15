@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "SINAR Inventory API - Tahap 6 (21 Endpoints)",
-    "description": "Koleksi lengkap 21 endpoint API proyek SINAR (Auth, Items, Categories, Locations, Suppliers, Mutations).",
+    "name": "SINAR Inventory API - Tahap 6 (21 Endpoints + QA)",
+    "description": "Koleksi API proyek SINAR (Auth, Items, Categories, Locations, Suppliers, Mutations) lengkap dengan skenario uji error 422 saat stok melebihi kapasitas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -37,6 +37,10 @@
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Login berhasil (200 atau 201)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
                   "const res = pm.response.json();",
                   "const token = res.token || res.access_token || (res.data && (res.data.token || res.data.access_token));",
                   "if (token) {",
@@ -84,6 +88,19 @@
       "item": [
         {
           "name": "List Items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code 200 OK\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -95,7 +112,48 @@
           }
         },
         {
+          "name": "List Items (Low Stock)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code 200 OK\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/items?low_stock=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "items"],
+              "query": [
+                { "key": "low_stock", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
           "name": "Detail Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code berada di rentang 200-422\", function () {",
+                  "  pm.expect(pm.response.code).to.be.within(200, 422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -350,6 +408,19 @@
       "item": [
         {
           "name": "List Mutations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code 200 OK\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -362,6 +433,19 @@
         },
         {
           "name": "Detail Mutation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code berada di rentang 200-422\", function () {",
+                  "  pm.expect(pm.response.code).to.be.within(200, 422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -369,6 +453,79 @@
               "raw": "{{base_url}}/api/mutations/1",
               "host": ["{{base_url}}"],
               "path": ["api", "mutations", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Mutation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Mutasi stok berhasil dibuat (200 atau 201)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference_no\": \"MUT-QA-001\",\n  \"item_id\": 1,\n  \"supplier_id\": 1,\n  \"to_location_id\": 1,\n  \"type\": \"in\",\n  \"quantity\": 5,\n  \"notes\": \"Uji mutasi normal\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mutations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mutations"]
+            }
+          }
+        },
+        {
+          "name": "Create Mutation - [FAIL] Melebihi Kapasitas (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Langsung error 422 saat stok melebihi kapasitas\", function () {",
+                  "  pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response JSON berisi pesan error validasi\", function () {",
+                  "  pm.response.to.be.json;",
+                  "  const jsonData = pm.response.json();",
+                  "  pm.expect(jsonData).to.have.property(\"message\");",
+                  "  if (jsonData.errors) {",
+                  "    pm.expect(jsonData.errors).to.have.property(\"quantity\");",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference_no\": \"MUT-QA-OVER-999\",\n  \"item_id\": 1,\n  \"supplier_id\": 1,\n  \"to_location_id\": 1,\n  \"type\": \"in\",\n  \"quantity\": 999999,\n  \"notes\": \"Tahap 6 - Uji stok melebihi kapasitas harus error 422\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/mutations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "mutations"]
             }
           }
         }

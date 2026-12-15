@@ -13,19 +13,19 @@ class Item extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id',
-        'location_id',
         'sku',
         'name',
-        'unit',
+        'category_id',
+        'location_id',
         'stock',
-        'minimum_stock',
-        'condition',
+        'min_stock',
+        'unit',
+        'description',
     ];
 
     protected $casts = [
         'stock' => 'integer',
-        'minimum_stock' => 'integer',
+        'min_stock' => 'integer',
     ];
 
     public function category(): BelongsTo
@@ -38,21 +38,31 @@ class Item extends Model
         return $this->belongsTo(Location::class);
     }
 
-    public function stockMutations(): HasMany
+    public function mutations(): HasMany
     {
         return $this->hasMany(StockMutation::class);
     }
 
     /**
-     * Filter barang dengan stok menipis: stock <= minimum_stock
+     * Filter barang yang stoknya sama atau di bawah batas minimum.
      */
     public function scopeLowStock(Builder $query): Builder
     {
-        return $query->whereColumn('stock', '<=', 'minimum_stock');
+        return $query->whereColumn('stock', '<=', 'min_stock');
     }
 
-    public function getIsLowStockAttribute(): bool
+    /**
+     * Pencarian berdasarkan nama atau SKU.
+     */
+    public function scopeSearch(Builder $query, ?string $keyword): Builder
     {
-        return $this->stock <= $this->minimum_stock;
+        if (blank($keyword)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($keyword) {
+            $q->where('name', 'like', '%' . $keyword . '%')
+              ->orWhere('sku', 'like', '%' . $keyword . '%');
+        });
     }
 }
