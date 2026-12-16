@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Api\AuthController;
@@ -29,9 +30,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/mutations', [StockMutationController::class, 'index']);
         Route::get('/mutations/{id}', [StockMutationController::class, 'show']);
+
+        Route::get('/stock-mutations', [StockMutationController::class, 'index']);
+        Route::get('/stock-mutations/{stockMutation}', [StockMutationController::class, 'show']);
     });
 
-    // Akses tambah/ubah/hapus (POST, PUT, DELETE) khusus admin
+    // Akses tambah/ubah/hapus khusus admin
     Route::middleware('role:admin')->group(function () {
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::put('/categories/{id}', [CategoryController::class, 'update']);
@@ -44,5 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/suppliers', [SupplierController::class, 'store']);
         Route::put('/suppliers/{id}', [SupplierController::class, 'update']);
         Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy']);
+
+        Route::post('/stock-mutations', [StockMutationController::class, 'store']);
     });
 });
