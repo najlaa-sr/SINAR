@@ -98,8 +98,16 @@ class StockMutationController extends Controller
                 ->firstOrFail();
 
             $quantity = (int) $validated['quantity'];
+            $maxStock = $item->max_stock ?? null;
 
             if ($validated['type'] === 'masuk') {
+                $newTotalStock = (int) $item->stock + $quantity;
+                if ($maxStock !== null && $newTotalStock > (int) $maxStock) {
+                    throw ValidationException::withMessages([
+                        'quantity' => ["Stok barang melebihi batas maksimum ({$maxStock})."],
+                    ]);
+                }
+
                 $destination = ItemLocationStock::query()->firstOrCreate(
                     [
                         'item_id' => $item->id,
@@ -116,9 +124,15 @@ class StockMutationController extends Controller
                 $destination->quantity += $quantity;
                 $destination->save();
 
-                $item->stock += $quantity;
+                $item->stock = $newTotalStock;
                 $item->save();
             } elseif ($validated['type'] === 'keluar') {
+                if ((int) $item->stock < $quantity) {
+                    throw ValidationException::withMessages([
+                        'quantity' => ["Stok barang tidak mencukupi (stok tersedia: {$item->stock})."],
+                    ]);
+                }
+
                 $source = ItemLocationStock::query()
                     ->where('item_id', $item->id)
                     ->where('location_id', $validated['from_location_id'])
@@ -136,9 +150,15 @@ class StockMutationController extends Controller
                 $source->quantity -= $quantity;
                 $source->save();
 
-                $item->stock -= $quantity;
+                $item->stock = (int) $item->stock - $quantity;
                 $item->save();
             } elseif ($validated['type'] === 'pindah') {
+                if ((int) $item->stock < $quantity) {
+                    throw ValidationException::withMessages([
+                        'quantity' => ["Stok barang tidak mencukupi untuk pemindahan (stok tersedia: {$item->stock})."],
+                    ]);
+                }
+
                 $source = ItemLocationStock::query()
                     ->where('item_id', $item->id)
                     ->where('location_id', $validated['from_location_id'])
