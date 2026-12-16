@@ -55,7 +55,7 @@ class StockMutationController extends Controller
             'supplier_id' => ['nullable', 'exists:suppliers,id'],
             'from_location_id' => ['nullable', 'exists:locations,id'],
             'to_location_id' => ['nullable', 'exists:locations,id'],
-            'type' => ['required', 'in:in,out,transfer,adjustment'],
+            'type' => ['required', 'in:in,out,transfer,adjustment,masuk,keluar,pindah'],
             'quantity' => ['required', 'integer', 'min:1'],
             'mutation_date' => ['required', 'date'],
             'notes' => ['nullable', 'string'],
@@ -67,32 +67,44 @@ class StockMutationController extends Controller
 
             $type = $validated['type'];
             $qty = (int) $validated['quantity'];
+            $maxStock = $item->max_stock ?? null;
 
-            if ($type === 'in') {
-                $item->stock += $qty;
+            if (in_array($type, ['in', 'masuk'], true)) {
+                $newStock = $item->stock + $qty;
+                if ($maxStock !== null && $newStock > (int) $maxStock) {
+                    throw ValidationException::withMessages([
+                        'quantity' => ["Stok barang melebihi batas maksimum ({$maxStock})."],
+                    ]);
+                }
+                $item->stock = $newStock;
                 if (!empty($validated['to_location_id'])) {
                     $item->location_id = $validated['to_location_id'];
                 }
-            } elseif ($type === 'out') {
+            } elseif (in_array($type, ['out', 'keluar'], true)) {
                 if ($item->stock < $qty) {
                     throw ValidationException::withMessages([
-                        'quantity' => ['Stok barang tidak mencukupi untuk mutasi keluar.'],
+                        'quantity' => ["Stok barang tidak mencukupi (stok tersedia: {$item->stock})."],
                     ]);
                 }
                 $item->stock -= $qty;
                 if (!empty($validated['from_location_id'])) {
                     $item->location_id = $validated['from_location_id'];
                 }
-            } elseif ($type === 'transfer') {
+            } elseif (in_array($type, ['transfer', 'pindah'], true)) {
                 if ($item->stock < $qty) {
                     throw ValidationException::withMessages([
-                        'quantity' => ['Stok barang tidak mencukupi untuk transfer lokasi.'],
+                        'quantity' => ["Stok barang tidak mencukupi untuk pemindahan (stok tersedia: {$item->stock})."],
                     ]);
                 }
                 if (!empty($validated['to_location_id'])) {
                     $item->location_id = $validated['to_location_id'];
                 }
             } elseif ($type === 'adjustment') {
+                if ($maxStock !== null && $qty > (int) $maxStock) {
+                    throw ValidationException::withMessages([
+                        'quantity' => ["Jumlah penyesuaian melebihi batas maksimum stok ({$maxStock})."],
+                    ]);
+                }
                 $item->stock = $qty;
                 if (!empty($validated['to_location_id'])) {
                     $item->location_id = $validated['to_location_id'];
