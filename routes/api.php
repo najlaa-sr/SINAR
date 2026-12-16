@@ -48,6 +48,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/suppliers/{id}', [SupplierController::class, 'update']);
         Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy']);
 
+        Route::post('/items', [ItemController::class, 'store']);
+        Route::put('/items/{id}', [ItemController::class, 'update']);
+        Route::delete('/items/{id}', [ItemController::class, 'destroy']);
+
         Route::post('/mutations', [StockMutationController::class, 'store']);
         Route::post('/stock-mutations', [StockMutationController::class, 'store']);
     });

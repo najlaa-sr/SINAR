@@ -18,14 +18,14 @@ class Item extends Model
         'category_id',
         'location_id',
         'stock',
-        'min_stock',
+        'minimum_stock',
         'unit',
         'description',
     ];
 
     protected $casts = [
         'stock' => 'integer',
-        'min_stock' => 'integer',
+        'minimum_stock' => 'integer',
     ];
 
     public function category(): BelongsTo
@@ -53,7 +53,7 @@ class Item extends Model
      */
     public function scopeLowStock(Builder $query): Builder
     {
-        return $query->whereColumn('stock', '<=', 'min_stock');
+        return $query->whereColumn('stock', '<=', 'minimum_stock');
     }
 
     /**
