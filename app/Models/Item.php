@@ -43,6 +43,11 @@ class Item extends Model
         return $this->hasMany(StockMutation::class);
     }
 
+    public function locationStocks(): HasMany
+    {
+        return $this->hasMany(ItemLocationStock::class);
+    }
+
     /**
      * Filter barang yang stoknya sama atau di bawah batas minimum.
      */
@@ -62,7 +67,7 @@ class Item extends Model
 
         return $query->where(function (Builder $q) use ($keyword) {
             $q->where('name', 'like', '%' . $keyword . '%')
-              ->orWhere('sku', 'like', '%' . $keyword . '%');
+                ->orWhere('sku', 'like', '%' . $keyword . '%');
         });
     }
 }

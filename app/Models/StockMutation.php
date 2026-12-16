@@ -20,11 +20,13 @@ class StockMutation extends Model
         'to_location_id',
         'type',
         'quantity',
+        'mutation_date',
         'notes',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
+        'mutation_date' => 'datetime',
     ];
 
     public function item(): BelongsTo

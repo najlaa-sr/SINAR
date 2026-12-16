@@ -23,4 +23,9 @@ class Location extends Model
     {
         return $this->hasMany(StockMutation::class, 'to_location_id');
     }
+
+    public function itemStocks(): HasMany
+    {
+        return $this->hasMany(ItemLocationStock::class);
+    }
 }
