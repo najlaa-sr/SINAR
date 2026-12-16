@@ -4,44 +4,49 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Item;
+use App\Models\ItemLocationStock;
 use App\Models\StockMutation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class StockMutationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = StockMutation::with([
-            'item',
-            'user',
-            'supplier',
-            'fromLocation',
-            'toLocation',
+        $validated = $request->validate([
+            'item_id' => ['nullable', 'integer', 'exists:items,id'],
+            'type' => ['nullable', Rule::in(['masuk', 'keluar', 'pindah'])],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        if ($request->filled('item_id')) {
-            $query->where('item_id', $request->integer('item_id'));
-        }
-
-        if ($request->filled('type')) {
-            $query->where('type', $request->string('type'));
-        }
-
-        if ($request->filled('start_date')) {
-            $query->whereDate('mutation_date', '>=', $request->date('start_date'));
-        }
-
-        if ($request->filled('end_date')) {
-            $query->whereDate('mutation_date', '<=', $request->date('end_date'));
-        }
-
-        $mutations = $query->latest('mutation_date')->latest('id')->paginate($request->integer('per_page', 15));
+        $mutations = StockMutation::query()
+            ->with(['item', 'user', 'supplier', 'fromLocation', 'toLocation'])
+            ->when(
+                $validated['item_id'] ?? null,
+                fn ($query, $itemId) => $query->where('item_id', $itemId)
+            )
+            ->when(
+                $validated['type'] ?? null,
+                fn ($query, $type) => $query->where('type', $type)
+            )
+            ->when(
+                $validated['start_date'] ?? null,
+                fn ($query, $date) => $query->whereDate('mutation_date', '>=', $date)
+            )
+            ->when(
+                $validated['end_date'] ?? null,
+                fn ($query, $date) => $query->whereDate('mutation_date', '<=', $date)
+            )
+            ->latest('mutation_date')
+            ->paginate($validated['per_page'] ?? 15);
 
         return response()->json([
-            'message' => 'Data mutasi stok berhasil diambil.',
+            'message' => 'Daftar mutasi stok berhasil diambil.',
             'data' => $mutations,
         ]);
     }
@@ -49,61 +54,128 @@ class StockMutationController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'reference_no' => ['required', 'string', 'max:100', 'unique:stock_mutations,reference_no'],
-            'item_id' => ['required', 'exists:items,id'],
-            'user_id' => ['nullable', 'exists:users,id'],
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'from_location_id' => ['nullable', 'exists:locations,id'],
-            'to_location_id' => ['nullable', 'exists:locations,id'],
-            'type' => ['required', 'in:in,out,transfer,adjustment'],
+            'reference_no' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('stock_mutations', 'reference_no'),
+            ],
+            'item_id' => ['required', 'integer', 'exists:items,id'],
+            'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
+            'type' => ['required', Rule::in(['masuk', 'keluar', 'pindah'])],
+            'from_location_id' => [
+                'nullable',
+                'required_if:type,keluar,pindah',
+                'integer',
+                'exists:locations,id',
+            ],
+            'to_location_id' => [
+                'nullable',
+                'required_if:type,masuk,pindah',
+                'integer',
+                'exists:locations,id',
+            ],
             'quantity' => ['required', 'integer', 'min:1'],
             'mutation_date' => ['required', 'date'],
             'notes' => ['nullable', 'string'],
         ]);
 
-        $mutation = DB::transaction(function () use ($validated, $request) {
-            /** @var Item $item */
-            $item = Item::lockForUpdate()->findOrFail($validated['item_id']);
+        if (
+            $validated['type'] === 'pindah'
+            && (int) $validated['from_location_id'] === (int) $validated['to_location_id']
+        ) {
+            throw ValidationException::withMessages([
+                'to_location_id' => [
+                    'Lokasi asal dan lokasi tujuan harus berbeda.',
+                ],
+            ]);
+        }
 
-            $type = $validated['type'];
-            $qty = (int) $validated['quantity'];
+        $mutation = DB::transaction(function () use ($request, $validated): StockMutation {
+            $item = Item::query()
+                ->whereKey($validated['item_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            if ($type === 'in') {
-                $item->stock += $qty;
-                if (!empty($validated['to_location_id'])) {
-                    $item->location_id = $validated['to_location_id'];
-                }
-            } elseif ($type === 'out') {
-                if ($item->stock < $qty) {
+            $quantity = (int) $validated['quantity'];
+
+            if ($validated['type'] === 'masuk') {
+                $destination = ItemLocationStock::query()->firstOrCreate(
+                    [
+                        'item_id' => $item->id,
+                        'location_id' => $validated['to_location_id'],
+                    ],
+                    ['quantity' => 0]
+                );
+
+                $destination = ItemLocationStock::query()
+                    ->whereKey($destination->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $destination->quantity += $quantity;
+                $destination->save();
+
+                $item->stock += $quantity;
+                $item->save();
+            } elseif ($validated['type'] === 'keluar') {
+                $source = ItemLocationStock::query()
+                    ->where('item_id', $item->id)
+                    ->where('location_id', $validated['from_location_id'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $source || $source->quantity < $quantity) {
                     throw ValidationException::withMessages([
-                        'quantity' => ['Stok barang tidak mencukupi untuk mutasi keluar.'],
+                        'quantity' => [
+                            'Stok di lokasi asal tidak mencukupi.',
+                        ],
                     ]);
                 }
-                $item->stock -= $qty;
-                if (!empty($validated['from_location_id'])) {
-                    $item->location_id = $validated['from_location_id'];
-                }
-            } elseif ($type === 'transfer') {
-                if ($item->stock < $qty) {
+
+                $source->quantity -= $quantity;
+                $source->save();
+
+                $item->stock -= $quantity;
+                $item->save();
+            } elseif ($validated['type'] === 'pindah') {
+                $source = ItemLocationStock::query()
+                    ->where('item_id', $item->id)
+                    ->where('location_id', $validated['from_location_id'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $source || $source->quantity < $quantity) {
                     throw ValidationException::withMessages([
-                        'quantity' => ['Stok barang tidak mencukupi untuk transfer lokasi.'],
+                        'quantity' => [
+                            'Stok di lokasi asal tidak mencukupi untuk transfer.',
+                        ],
                     ]);
                 }
-                if (!empty($validated['to_location_id'])) {
-                    $item->location_id = $validated['to_location_id'];
-                }
-            } elseif ($type === 'adjustment') {
-                $item->stock = $qty;
-                if (!empty($validated['to_location_id'])) {
-                    $item->location_id = $validated['to_location_id'];
-                }
+
+                $destination = ItemLocationStock::query()->firstOrCreate(
+                    [
+                        'item_id' => $item->id,
+                        'location_id' => $validated['to_location_id'],
+                    ],
+                    ['quantity' => 0]
+                );
+
+                $destination = ItemLocationStock::query()
+                    ->whereKey($destination->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $source->quantity -= $quantity;
+                $source->save();
+
+                $destination->quantity += $quantity;
+                $destination->save();
             }
 
-            $item->save();
-
-            return StockMutation::create([
+            return StockMutation::query()->create([
                 ...$validated,
-                'user_id' => $validated['user_id'] ?? $request->user()?->id,
+                'user_id' => $request->user()->id,
             ]);
         });
 

@@ -41,4 +41,9 @@ class Item extends Model
     {
         return $this->hasMany(StockMutation::class);
     }
+
+    public function locationStocks(): HasMany
+    {
+        return $this->hasMany(ItemLocationStock::class);
+    }
 }
