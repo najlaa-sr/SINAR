@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,7 +26,7 @@ class StockMutation extends Model
 
     protected $casts = [
         'quantity' => 'integer',
-        'mutation_date' => 'date',
+        'mutation_date' => 'datetime',
     ];
 
     public function item(): BelongsTo
@@ -51,5 +52,14 @@ class StockMutation extends Model
     public function toLocation(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'to_location_id');
+    }
+
+    public function scopeByType(Builder $query, ?string $type): Builder
+    {
+        if (blank($type)) {
+            return $query;
+        }
+
+        return $query->where('type', $type);
     }
 }

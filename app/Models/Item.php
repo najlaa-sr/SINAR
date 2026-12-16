@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,19 +13,19 @@ class Item extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id',
-        'location_id',
         'sku',
         'name',
-        'unit',
+        'category_id',
+        'location_id',
         'stock',
-        'minimum_stock',
-        'condition',
+        'min_stock',
+        'unit',
+        'description',
     ];
 
     protected $casts = [
         'stock' => 'integer',
-        'minimum_stock' => 'integer',
+        'min_stock' => 'integer',
     ];
 
     public function category(): BelongsTo
@@ -45,5 +46,28 @@ class Item extends Model
     public function locationStocks(): HasMany
     {
         return $this->hasMany(ItemLocationStock::class);
+    }
+
+    /**
+     * Filter barang yang stoknya sama atau di bawah batas minimum.
+     */
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->whereColumn('stock', '<=', 'min_stock');
+    }
+
+    /**
+     * Pencarian berdasarkan nama atau SKU.
+     */
+    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    {
+        if (blank($keyword)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($keyword) {
+            $q->where('name', 'like', '%' . $keyword . '%')
+                ->orWhere('sku', 'like', '%' . $keyword . '%');
+        });
     }
 }

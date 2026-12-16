@@ -1,9 +1,12 @@
+
 <?php
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\StockMutationController;
+use App\Http\Controllers\Api\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -18,11 +21,21 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/locations', [LocationController::class, 'index']);
         Route::get('/locations/{id}', [LocationController::class, 'show']);
+
+        Route::get('/suppliers', [SupplierController::class, 'index']);
+        Route::get('/suppliers/{id}', [SupplierController::class, 'show']);
+
+        Route::get('/items', [ItemController::class, 'index']);
+        Route::get('/items/{id}', [ItemController::class, 'show']);
+
+        Route::get('/mutations', [StockMutationController::class, 'index']);
+        Route::get('/mutations/{id}', [StockMutationController::class, 'show']);
+
         Route::get('/stock-mutations', [StockMutationController::class, 'index']);
         Route::get('/stock-mutations/{stockMutation}', [StockMutationController::class, 'show']);
     });
 
-    // Akses tambah/ubah/hapus (POST, PUT, DELETE) khusus admin
+    // Akses tambah/ubah/hapus khusus admin
     Route::middleware('role:admin')->group(function () {
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::put('/categories/{id}', [CategoryController::class, 'update']);
@@ -31,6 +44,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/locations', [LocationController::class, 'store']);
         Route::put('/locations/{id}', [LocationController::class, 'update']);
         Route::delete('/locations/{id}', [LocationController::class, 'destroy']);
+
+        Route::post('/suppliers', [SupplierController::class, 'store']);
+        Route::put('/suppliers/{id}', [SupplierController::class, 'update']);
+        Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy']);
+
         Route::post('/stock-mutations', [StockMutationController::class, 'store']);
     });
 });

@@ -1,0 +1,5 @@
+troughput
+#jumlah bytes - time span = hasil bytes
+ 1301439	56.529
+ 23,02250172477843 bytes/s x8
+ 184,1800137982275 bits/s
