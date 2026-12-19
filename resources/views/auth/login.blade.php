@@ -3,61 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — SINAR Inventaris Studio</title>
-
+    <title>Login — SINAR</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         :root {
-            --sinar-bg: #f8f6f0;            /* Krem pasir hangat lembut */
-            --sinar-surface: #ffffff;       /* Putih bersih */
-            --sinar-cream: #f2ede4;         /* Krem hangat */
-            --sinar-sage-soft: #e2ebe4;     /* Sage tint segar lembut */
-            --sinar-amber-accent: #c48b36;  /* Warm amber/ochre aksen utama */
-            --sinar-sage-dark: #3a5743;     /* Deep sage green */
-            --sinar-border: #dae2db;        /* Border tipis sage-gray */
-            --sinar-text: #213527;          /* Teks forest gelap */
-            --sinar-muted: #5a7361;         /* Teks sekunder */
-            --sinar-amber-dark: #915a13;    /* Teks/hover amber gelap */
+            --sinar-bg: #f8f6f0;
+            --sinar-surface: #ffffff;
+            --sinar-pink-soft: #e2ebe4;
+            --sinar-pink-accent: #c48b36;
+            --sinar-pink-dark: #3a5743;
+            --sinar-border: #dae2db;
+            --sinar-text: #213527;
+            --sinar-muted: #5a7361;
+            --sinar-amber-soft: #fbf0dc;
+            --sinar-amber-dark: #915a13;
         }
 
         body {
             background-color: var(--sinar-bg);
             color: var(--sinar-text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             min-height: 100vh;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            flex-direction: column;
         }
 
-        .sinar-login-card {
-            width: 100%;
-            max-width: 410px;
+        .sinar-topbar {
             background-color: var(--sinar-surface);
-            border: 1px solid var(--sinar-border);
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(58, 87, 67, 0.08);
+            border-bottom: 1px solid var(--sinar-border);
         }
 
         .sinar-brand-badge {
-            background-color: var(--sinar-sage-dark);
+            background-color: var(--sinar-pink-dark);
             color: #ffffff;
             font-weight: 700;
             border-radius: 10px;
             padding: 0.35rem 0.75rem;
-            display: inline-block;
-            letter-spacing: 0.03em;
+        }
+
+        .sinar-card {
+            background-color: var(--sinar-surface);
+            border: 1px solid var(--sinar-border);
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(58, 87, 67, 0.05);
         }
 
         .btn-sinar-primary {
-            background-color: var(--sinar-amber-accent);
-            border-color: var(--sinar-amber-accent);
+            background-color: var(--sinar-pink-accent);
+            border-color: var(--sinar-pink-accent);
             color: #ffffff;
             border-radius: 10px;
             font-weight: 600;
-            padding: 0.6rem 1rem;
         }
 
         .btn-sinar-primary:hover {
@@ -66,154 +63,197 @@
             color: #ffffff;
         }
 
-        .form-control {
-            border-radius: 10px;
-            border-color: var(--sinar-border);
-            color: var(--sinar-text);
-        }
-
-        .form-control:focus {
-            border-color: var(--sinar-sage-dark);
-            box-shadow: 0 0 0 0.2rem rgba(58, 87, 67, 0.15);
-        }
-
-        .input-group-text {
-            background-color: var(--sinar-cream);
-            border-color: var(--sinar-border);
-            color: var(--sinar-muted);
-            border-radius: 10px 0 0 10px;
-        }
-
-        .input-group .form-control {
-            border-radius: 0 10px 10px 0;
+        .sinar-role-pill {
+            background-color: var(--sinar-amber-soft);
+            border: 1px solid #f0dfc1;
+            color: var(--sinar-amber-dark);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
         }
     </style>
 </head>
 <body>
-    <div class="sinar-login-card p-4 p-md-5">
-        <div class="text-center mb-4">
-            <span class="sinar-brand-badge mb-2">SINAR</span>
-            <h1 class="h5 fw-bold mb-1">Masuk ke Sistem Inventaris</h1>
-            <p class="small mb-0" style="color: var(--sinar-muted);">
-                Kelola perlengkapan &amp; mutasi studio dengan akun Anda.
-            </p>
+    <nav class="navbar sinar-topbar px-3 py-2">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand d-flex align-items-center gap-2 m-0 text-decoration-none" href="/dashboard">
+                <span class="sinar-brand-badge">SINAR</span>
+                <span class="fw-semibold fs-6" style="color: var(--sinar-text);">Inventaris Studio</span>
+            </a>
+
+            <div id="loginNavSession" class="d-none align-items-center gap-2">
+                <span id="loginUserBadge" class="sinar-role-pill d-none d-sm-inline-block"></span>
+                <button type="button" id="loginLogoutBtn" class="btn btn-sm btn-outline-secondary rounded-3">
+                    <i class="bi bi-box-arrow-right me-1"></i>Keluar
+                </button>
+            </div>
         </div>
+    </nav>
 
-        <div id="loginAlert" class="alert alert-danger d-none small py-2" role="alert"></div>
+    <main class="container py-5 my-auto">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-6 col-lg-5">
+                <div class="sinar-card p-4">
+                    <div class="mb-4">
+                        <h1 class="h4 fw-bold mb-1">Masuk ke SINAR</h1>
+                        <p class="text-muted small mb-0">Sistem Informasi Inventaris Perlengkapan Studio</p>
+                    </div>
 
-        <form id="loginForm" novalidate>
-            <div class="mb-3">
-                <label for="loginEmail" class="form-label small fw-semibold">Email</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                    <input type="email"
-                           class="form-control"
-                           id="loginEmail"
-                           name="email"
-                           placeholder="nama@contoh.com"
-                           required
-                           autocomplete="email">
-                    <div class="invalid-feedback" id="err-email"></div>
+                    <div id="loginAlert" class="alert d-none small py-2" role="alert"></div>
+
+                    <div id="activeSessionPanel" class="alert alert-success d-none mb-4 small">
+                        <div class="mb-2">
+                            Sesi aktif: <strong id="activeUserLabel">-</strong>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/dashboard" class="btn btn-sm btn-sinar-primary">Ke Dashboard</a>
+                            <a href="/categories" class="btn btn-sm btn-outline-secondary">Kategori</a>
+                            <a href="/locations" class="btn btn-sm btn-outline-secondary">Lokasi</a>
+                        </div>
+                    </div>
+
+                    <form id="loginForm" novalidate>
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label small fw-semibold">Email</label>
+                            <input type="email" class="form-control" id="loginEmail" name="email" placeholder="nama@sinar.local" required>
+                            <div class="invalid-feedback" id="err-email"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="loginPassword" class="form-label small fw-semibold">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" name="password" placeholder="Masukkan password" required>
+                            <div class="invalid-feedback" id="err-password"></div>
+                        </div>
+
+                        <button type="submit" id="loginSubmitBtn" class="btn btn-sinar-primary w-100 py-2">
+                            <span id="loginSpinner" class="spinner-border spinner-border-sm d-none me-1" role="status"></span>
+                            <span id="loginBtnText">Masuk</span>
+                        </button>
+                    </form>
                 </div>
             </div>
+        </div>
+    </main>
 
-            <div class="mb-4">
-                <label for="loginPassword" class="form-label small fw-semibold">Kata Sandi</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                    <input type="password"
-                           class="form-control"
-                           id="loginPassword"
-                           name="password"
-                           placeholder="••••••••"
-                           required
-                           autocomplete="current-password">
-                    <div class="invalid-feedback" id="err-password"></div>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-sinar-primary w-100" id="loginSubmitBtn">
-                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
-            </button>
-        </form>
-    </div>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/api.js') }}"></script>
     <script>
         (function () {
-            document.addEventListener('DOMContentLoaded', function () {
-                if (window.SinarAuth && window.SinarAuth.getToken()) {
-                    window.location.href = '/suppliers';
-                    return;
-                }
+            const formEl = document.getElementById('loginForm');
+            const emailEl = document.getElementById('loginEmail');
+            const passwordEl = document.getElementById('loginPassword');
+            const alertEl = document.getElementById('loginAlert');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            const spinnerEl = document.getElementById('loginSpinner');
+            const btnTextEl = document.getElementById('loginBtnText');
 
-                const form = document.getElementById('loginForm');
-                form.addEventListener('submit', handleLoginSubmit);
+            function showAlert(type, message) {
+                alertEl.className = `alert alert-${type} small py-2`;
+                alertEl.textContent = message;
+                alertEl.classList.remove('d-none');
+            }
+
+            function clearErrors() {
+                alertEl.classList.add('d-none');
+                [
+                    { input: emailEl, errId: 'err-email' },
+                    { input: passwordEl, errId: 'err-password' },
+                ].forEach(({ input, errId }) => {
+                    input.classList.remove('is-invalid');
+                    const errEl = document.getElementById(errId);
+                    if (errEl) errEl.textContent = '';
+                });
+            }
+
+            function setLoading(loading) {
+                submitBtn.disabled = loading;
+                spinnerEl.classList.toggle('d-none', !loading);
+                btnTextEl.textContent = loading ? 'Memproses...' : 'Masuk';
+            }
+
+            function renderSessionState() {
+                const token = window.SinarAuth && window.SinarAuth.getToken();
+                const user = window.SinarAuth && window.SinarAuth.getUser();
+                const navSession = document.getElementById('loginNavSession');
+                const badgeEl = document.getElementById('loginUserBadge');
+                const activePanel = document.getElementById('activeSessionPanel');
+                const activeLabel = document.getElementById('activeUserLabel');
+
+                if (token && user) {
+                    const roleText = (user.role || 'user').toUpperCase();
+                    const infoText = `${user.name || user.email} (${roleText})`;
+                    if (navSession) navSession.classList.remove('d-none');
+                    if (navSession) navSession.classList.add('d-flex');
+                    if (badgeEl) badgeEl.textContent = infoText;
+                    if (activePanel) activePanel.classList.remove('d-none');
+                    if (activeLabel) activeLabel.textContent = infoText;
+                } else {
+                    if (navSession) {
+                        navSession.classList.add('d-none');
+                        navSession.classList.remove('d-flex');
+                    }
+                    if (activePanel) activePanel.classList.add('d-none');
+                }
+            }
+
+            document.getElementById('loginLogoutBtn').addEventListener('click', async function () {
+                await window.SinarAuth.logout(false);
+                renderSessionState();
+                showAlert('info', 'Anda telah keluar dari sesi.');
             });
 
-            function clearLoginErrors() {
-                const alertEl = document.getElementById('loginAlert');
-                alertEl.classList.add('d-none');
-                alertEl.textContent = '';
-
-                ['email', 'password'].forEach((field) => {
-                    const input = document.getElementById(field === 'email' ? 'loginEmail' : 'loginPassword');
-                    const err = document.getElementById(`err-${field}`);
-                    if (input) input.classList.remove('is-invalid');
-                    if (err) err.textContent = '';
-                });
-            }
-
-            async function handleLoginSubmit(e) {
+            formEl.addEventListener('submit', async function (e) {
                 e.preventDefault();
-                clearLoginErrors();
+                clearErrors();
 
-                const email = document.getElementById('loginEmail').value.trim();
-                const password = document.getElementById('loginPassword').value;
-                const btn = document.getElementById('loginSubmitBtn');
+                const email = emailEl.value.trim();
+                const password = passwordEl.value;
 
-                btn.disabled = true;
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Memproses masuk...';
+                if (!email || !password) {
+                    showAlert('warning', 'Email dan password wajib diisi.');
+                    return;
+                }
 
-                const res = await window.sinarRequest('/api/login', {
-                    method: 'POST',
-                    body: { email, password },
-                    requireAuth: false,
-                    redirectOn401: false,
-                });
+                setLoading(true);
+                try {
+                    const res = await window.sinarRequest('/api/login', {
+                        method: 'POST',
+                        body: { email, password },
+                        requireAuth: false,
+                        redirectOn401: false,
+                    });
 
-                btn.disabled = false;
-                btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Masuk';
+                    const payload = res.data || {};
+                    const token = payload.token || payload.access_token || null;
+                    const user = payload.user || null;
 
-                if (!res.ok) {
+                    if (res.ok && token) {
+                        window.SinarAuth.setSession(token, user || { email });
+                        window.location.href = '/categories';
+                        return;
+                    }
+
                     if (res.status === 422 && res.errors) {
                         Object.entries(res.errors).forEach(([field, messages]) => {
-                            const input = document.getElementById(field === 'email' ? 'loginEmail' : 'loginPassword');
-                            const err = document.getElementById(`err-${field}`);
+                            const input = field === 'email' ? emailEl : (field === 'password' ? passwordEl : null);
+                            const errEl = document.getElementById(`err-${field}`);
                             if (input) input.classList.add('is-invalid');
-                            if (err) err.textContent = Array.isArray(messages) ? messages[0] : messages;
+                            if (errEl && Array.isArray(messages) && messages.length) {
+                                errEl.textContent = messages[0];
+                            }
                         });
+                        showAlert('danger', res.message || 'Periksa kembali kredensial Anda.');
+                        return;
                     }
-                    const alertEl = document.getElementById('loginAlert');
-                    alertEl.textContent = res.message || 'Email atau kata sandi tidak sesuai.';
-                    alertEl.classList.remove('d-none');
-                    return;
+
+                    showAlert('danger', res.message || 'Email atau password tidak sesuai.');
+                } finally {
+                    setLoading(false);
                 }
+            });
 
-                const payload = res.data ?? {};
-                const token = payload.token ?? payload.access_token ?? null;
-                const user = payload.user ?? null;
-
-                if (!token) {
-                    const alertEl = document.getElementById('loginAlert');
-                    alertEl.textContent = 'Token autentikasi tidak ditemukan pada respons server.';
-                    alertEl.classList.remove('d-none');
-                    return;
-                }
-
-                window.SinarAuth.setSession(token, user);
-                window.location.href = '/suppliers';
-            }
+            renderSessionState();
         })();
     </script>
 </body>
