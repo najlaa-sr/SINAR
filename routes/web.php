@@ -1,21 +1,15 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MutationController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::view('/login', 'auth.login')->name('login');
-Route::view('/categories', 'masters.categories')->name('categories');
-Route::view('/locations', 'masters.locations')->name('locations');
 
 Route::get('/', fn () => redirect('/dashboard'));
 
 Route::view('/login', 'auth.login')->name('login');
-Route::view('/dashboard', 'dashboard.index')->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::view('/items', 'items.index')->name('items.index');
-Route::view('/mutations', 'reports.mutations')->name('mutations.index');
+Route::get('/mutations', [MutationController::class, 'index'])->name('mutations.index');
 Route::view('/mutations/create', 'mutations.form')->name('mutations.create');
 Route::view('/categories', 'masters.categories')->name('categories.index');
 Route::view('/locations', 'masters.locations')->name('locations.index');
