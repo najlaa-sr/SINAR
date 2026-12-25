@@ -1,117 +1,53 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Mutasi - SINAR Inventaris Studio</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: system-ui, -apple-system, sans-serif; background: #f6f5f0; color: #1f2937; }
-        .topbar {
-            background: #ffffff; border-bottom: 1px solid #e5e7eb; padding: 12px 24px;
-            display: flex; align-items: center; justify-content: space-between; gap: 16px;
-        }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .brand-badge {
-            background: #2f5241; color: #fff; font-weight: 700; padding: 6px 12px;
-            border-radius: 6px; letter-spacing: 0.05em; font-size: 14px;
-        }
-        .brand-title { font-weight: 600; color: #374151; }
-        .role-pill { background: #fef3c7; color: #92400e; padding: 5px 10px; border-radius: 6px; font-weight: 600; font-size: 13px; }
-        .layout { display: flex; min-height: calc(100vh - 57px); }
-        .sidebar {
-            width: 240px; background: #fbfaf7; border-right: 1px solid #e5e7eb;
-            padding: 20px 14px; flex-shrink: 0;
-        }
-        .nav-group-title {
-            font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase;
-            letter-spacing: 0.06em; padding: 14px 12px 6px;
-        }
-        .nav-link {
-            display: block; padding: 9px 12px; border-radius: 8px; color: #374151;
-            text-decoration: none; font-size: 14px; margin-bottom: 2px;
-        }
-        .nav-link:hover { background: #f3f4f6; }
-        .nav-link.active { background: #e8efe9; color: #1f4d36; font-weight: 600; }
-        .content { flex: 1; padding: 28px 32px; max-width: 1280px; }
-        .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
-        .page-head h1 { font-size: 26px; color: #111827; }
-        .page-head p { color: #6b7280; font-size: 14px; margin-top: 4px; }
-        .card {
-            background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 18px;
-        }
-        .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .filters input, .filters select {
-            border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 11px;
-            font-size: 13px; background: #fff; color: #1f2937;
-        }
-        .btn-filter {
-            background: #d97706; color: #fff; border: none; border-radius: 8px;
-            padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-        }
-        .btn-reset {
-            border: 1px solid #d1d5db; color: #374151; text-decoration: none;
-            border-radius: 8px; padding: 8px 12px; font-size: 13px; background: #fff;
-        }
-        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-        th {
-            text-align: left; font-size: 12px; color: #6b7280; font-weight: 600;
-            padding: 10px 12px; border-bottom: 1px solid #e5e7eb;
-        }
-        td { padding: 11px 12px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
-        .badge {
-            display: inline-block; padding: 3px 8px; border-radius: 999px;
-            font-size: 11px; font-weight: 700;
-        }
-        .badge-masuk { background: #dcfce7; color: #166534; }
-        .badge-keluar { background: #fee2e2; color: #991b1b; }
-        .badge-pindah { background: #fef3c7; color: #92400e; }
-    </style>
-</head>
-<body>
-    <header class="topbar">
-        <div class="brand">
-            <span class="brand-badge">SINAR</span>
-            <span class="brand-title">Inventaris Studio</span>
-        </div>
-        <div class="role-pill">Admin Studio SINAR · ADMIN</div>
-    </header>
+@extends('layouts.app')
 
-    <div class="layout">
-        <aside class="sidebar">
-            <div class="nav-group-title">Menu Utama</div>
-            <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
-            <a class="nav-link" href="/items">Katalog Barang</a>
-            <a class="nav-link" href="/items?low_stock=1">Stok Menipis</a>
+@section('title', 'Riwayat Mutasi')
+@section('page-title', 'Riwayat Mutasi Stok')
+@section('page-subtitle', 'Telusuri mutasi masuk, keluar, dan perpindahan antar lokasi studio.')
 
-            <div class="nav-group-title">Transaksi &amp; Laporan</div>
-            <a class="nav-link" href="/mutations/create">Catat Mutasi</a>
-            <a class="nav-link active" href="{{ route('mutations.index') }}">Riwayat Mutasi</a>
+@push('styles')
+<style>
+    .badge-masuk {
+        background-color: #dcfce7;
+        color: #166534;
+    }
 
-            <div class="nav-group-title">Master Data</div>
-            <a class="nav-link" href="/categories">Kategori</a>
-            <a class="nav-link" href="/locations">Lokasi Studio</a>
-            <a class="nav-link" href="/suppliers">Pemasok</a>
-        </aside>
+    .badge-keluar {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
 
-        <main class="content">
-            <div class="page-head">
-                <div>
-                    <h1>Riwayat Mutasi Stok</h1>
-                    <p>Telusuri mutasi masuk, keluar, dan perpindahan antar lokasi studio.</p>
+    .badge-pindah {
+        background-color: var(--sinar-amber-soft);
+        color: var(--sinar-amber-dark);
+    }
+</style>
+@endpush
+
+@section('content')
+    <div class="card sinar-card border-0 mb-3">
+        <div class="card-body p-3 p-md-4">
+            <form method="GET" action="{{ route('mutations.index') }}" class="row g-2 align-items-center">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control form-control-sm"
+                        value="{{ $validated['search'] ?? '' }}"
+                        placeholder="Cari no. ref / SKU / barang..."
+                    >
                 </div>
-            </div>
 
-            <div class="card">
-                <form method="GET" action="{{ route('mutations.index') }}" class="filters">
-                    <input type="text" name="search" value="{{ $validated['search'] ?? '' }}" placeholder="Cari no. ref / SKU / barang...">
-                    <select name="type">
+                <div class="col-6 col-md-3 col-lg-2">
+                    <select name="type" class="form-select form-select-sm">
                         <option value="">Semua Jenis</option>
                         <option value="masuk" @selected(($validated['type'] ?? '') === 'masuk')>Masuk</option>
                         <option value="keluar" @selected(($validated['type'] ?? '') === 'keluar')>Keluar</option>
                         <option value="pindah" @selected(($validated['type'] ?? '') === 'pindah')>Pindah</option>
                     </select>
-                    <select name="item_id">
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-3">
+                    <select name="item_id" class="form-select form-select-sm">
                         <option value="">Semua Barang</option>
                         @foreach($items as $item)
                             <option value="{{ $item->id }}" @selected(($validated['item_id'] ?? '') == $item->id)>
@@ -119,7 +55,10 @@
                             </option>
                         @endforeach
                     </select>
-                    <select name="location_id">
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <select name="location_id" class="form-select form-select-sm">
                         <option value="">Semua Lokasi</option>
                         @foreach($locations as $location)
                             <option value="{{ $location->id }}" @selected(($validated['location_id'] ?? '') == $location->id)>
@@ -127,16 +66,41 @@
                             </option>
                         @endforeach
                     </select>
-                    <input type="date" name="start_date" value="{{ $validated['start_date'] ?? '' }}">
-                    <input type="date" name="end_date" value="{{ $validated['end_date'] ?? '' }}">
-                    <button type="submit" class="btn-filter">Filter</button>
-                    <a href="{{ route('mutations.index') }}" class="btn-reset">Reset</a>
-                </form>
-            </div>
+                </div>
 
-            <div class="card">
-                <table>
-                    <thead>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <input
+                        type="date"
+                        name="start_date"
+                        class="form-control form-control-sm"
+                        value="{{ $validated['start_date'] ?? '' }}"
+                        aria-label="Tanggal mulai"
+                    >
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <input
+                        type="date"
+                        name="end_date"
+                        class="form-control form-control-sm"
+                        value="{{ $validated['end_date'] ?? '' }}"
+                        aria-label="Tanggal akhir"
+                    >
+                </div>
+
+                <div class="col-12 col-sm-auto d-flex align-items-center gap-2">
+                    <button type="submit" class="btn btn-sm btn-sinar-primary px-3">Filter</button>
+                    <a href="{{ route('mutations.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card sinar-card border-0">
+        <div class="card-body p-3 p-md-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
                         <tr>
                             <th>Tanggal Mutasi</th>
                             <th>No. Referensi</th>
@@ -151,12 +115,16 @@
                     <tbody>
                         @forelse($mutations as $mutation)
                             <tr>
-                                <td>{{ $mutation->mutation_date?->format('d/m/Y H:i') ?? '-' }}</td>
-                                <td><strong>{{ $mutation->reference_no }}</strong></td>
+                                <td class="text-nowrap">{{ $mutation->mutation_date?->format('d/m/Y H:i') ?? '-' }}</td>
+                                <td class="fw-semibold">{{ $mutation->reference_no }}</td>
                                 <td>{{ $mutation->item->name ?? '-' }} ({{ $mutation->item->sku ?? '-' }})</td>
-                                <td><span class="badge badge-{{ $mutation->type }}">{{ strtoupper($mutation->type) }}</span></td>
-                                <td>{{ $mutation->fromLocation->name ?? '-' }} &rarr; {{ $mutation->toLocation->name ?? '-' }}</td>
                                 <td>
+                                    <span class="badge rounded-pill badge-{{ $mutation->type }}">
+                                        {{ strtoupper($mutation->type) }}
+                                    </span>
+                                </td>
+                                <td>{{ $mutation->fromLocation->name ?? '-' }} &rarr; {{ $mutation->toLocation->name ?? '-' }}</td>
+                                <td class="fw-semibold text-nowrap">
                                     @if($mutation->type === 'keluar') -@elseif($mutation->type === 'masuk') +@endif{{ $mutation->quantity }}
                                 </td>
                                 <td>
@@ -169,17 +137,18 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8">Tidak ada riwayat mutasi yang cocok.</td>
+                                <td colspan="8" class="text-center text-muted py-4">Tidak ada riwayat mutasi yang cocok.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
+            </div>
 
-                <div style="margin-top: 14px;">
+            @if($mutations->hasPages())
+                <div class="mt-3">
                     {{ $mutations->links() }}
                 </div>
-            </div>
-        </main>
+            @endif
+        </div>
     </div>
-</body>
-</html>
+@endsection

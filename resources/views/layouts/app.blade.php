@@ -258,19 +258,24 @@
 
         <main class="flex-grow-1 p-3 p-md-4" style="min-width: 0;">
             <div class="container-fluid px-0">
-                @if(!empty($pageHeading) || trim($__env->yieldContent('page-header')) !== '')
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-                        <div>
-                            <h1 class="h4 fw-bold mb-1">@yield('page-title', $pageHeading ?? '')</h1>
-                            @hasSection('page-subtitle')
-                                <p class="text-muted small mb-0">@yield('page-subtitle')</p>
-                            @endif
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            @yield('page-actions')
-                        </div>
-                    </div>
-                @endif
+                @if(
+    !empty($pageHeading) ||
+    trim($__env->yieldContent('page-header')) !== '' ||
+    trim($__env->yieldContent('page-title')) !== '' ||
+    trim($__env->yieldContent('page-actions')) !== ''
+)
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <h1 class="h4 fw-bold mb-1">@yield('page-title', $pageHeading ?? '')</h1>
+            @hasSection('page-subtitle')
+                <p class="text-muted small mb-0">@yield('page-subtitle')</p>
+            @endif
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            @yield('page-actions')
+        </div>
+    </div>
+@endif
 
                 @yield('content')
             </div>
