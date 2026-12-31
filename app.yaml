@@ -1,0 +1,14 @@
+kind: wasmer.io/App.v0
+name: sinar-inventaris
+package: .
+scaling:
+  mode: single_concurrency
+env:
+  APP_NAME: SINAR
+  APP_ENV: production
+  APP_DEBUG: "false"
+  DB_CONNECTION: mysql
+  LOG_CHANNEL: stderr
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+owner: najlaa-sr
