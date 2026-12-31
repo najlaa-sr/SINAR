@@ -1,134 +1,91 @@
-# ✨ SINAR — Sistem Informasi Inventaris Perlengkapan Studio
+## ✨ SINAR — Sistem Informasi Inventaris Perlengkapan Studio
 
-**SINAR** adalah aplikasi web dan layanan RESTful API berbasis **Laravel** serta **MySQL/MariaDB** untuk mengelola inventaris barang perlengkapan studio (kamera, lensa, *lighting*, audio, *tripod*, dan aksesori pendukung) serta mencatat riwayat mutasi stok antar-ruang produksi. Proyek ini dikembangkan untuk memenuhi **Milestone 1 (UTS)** pada mata kuliah **Pengembangan Web**.
+**SINAR** adalah aplikasi web *full-stack* dan layanan RESTful API berbasis **Laravel**, **Bootstrap 5**, serta **MySQL / TiDB Cloud** untuk mengelola inventaris barang perlengkapan studio (kamera, lensa, *lighting*, audio, *tripod*, dan aksesori pendukung) sekaligus mencatat riwayat mutasi stok antar-ruang produksi. Proyek ini dikembangkan oleh **Kelompok 2** untuk memenuhi **Milestone 2 (UAS)** pada mata kuliah **Pengembangan Web (IT23310)**.
 
----
+### Tautan & Identitas Rilis
 
-## Tim Pengembang (5 Anggota)
+| Item | Detail |
+| :--- | :--- |
+| **Repositori GitHub** | `https://github.com/najlaa-sr/SINAR` |
+| **URL Aplikasi Publik** | `https://sinar-inventaris.wasmer.app` |
+| **Halaman Login Publik** | `https://sinar-inventaris.wasmer.app/login` |
+| **Branch Rujukan** | `main` (Merge PR #18 — commit `22ae9d0`) |
+| **Tag Rilis UAS** | `uas-v1.0` |
+| **Postman Collection** | `docs/SINAR_UAS_v1.0.postman_collection.json` |
+| **Mata Kuliah / Dosen** | Pengembangan Web (IT23310 — 4 SKS) / Abdul Malik, S.Kom., M.Cs. |
+| **Institusi** | Fakultas Ilmu Komputer, Universitas Mega Buana Palopo |
 
-| No | Nama Lengkap | NIM | Peran | Tanggung Jawab Utama |
+### Tim Pengembang (Kelompok 2 — 5 Anggota)
+
+| No | Nama Lengkap | NIM | Peran (Milestone 2 / UAS) | Tanggung Jawab Utama |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Muh. Farid Alfarizi H.** | `SI2512002` | Database & ORM Lead | Perancangan ERD, struktur basis data 5 tabel inti (*migration*), pengisian data uji sintetis (*seeder*), dan relasi Eloquent ORM. |
-| 2 | **Nurianti Sine** | `SI2512010` | Backend Developer — Autentikasi & Master Data | Integrasi login/logout, pengaturan hak akses peran (`admin` & `petugas`), validasi input, serta pengelolaan kategori dan lokasi/ruang studio. |
-| 3 | **Muh. Akbar Sapar** | `SI2512001` | Backend Developer — Modul Barang & Mutasi Stok | Pengelolaan katalog perlengkapan studio, logika pencatatan mutasi stok (`masuk`, `keluar`, `pindah`), validasi kecukupan stok, dan transaksi database atomik. |
-| 4 | **Marwah Akhiratul** | `SI2512008` | Backend & API QA — Pemasok & Pengujian API | Pengelolaan data pemasok/vendor, fitur riwayat mutasi & filter stok menipis, serta pengujian menyeluruh seluruh *endpoint* API melalui Postman. |
-| 5 | **Najla Salsabila Ridwan** | `SI2512004` | PIC, Backend Dev: Master Pemasok & Dokumentasi | Manajemen repositori GitHub & rilis tag `uts-v1.0`, penyusunan proposal, `README.md`, dokumen kebutuhan/ERD, logbook kontribusi, catatan AI, serta pengumpulan LMS. |
+| 1 | **Najla Salsabila Ridwan** | `SI2512004` | PIC, Full-Stack Master Pemasok & Documentation Lead | Routing akhir `/api/suppliers` & RBAC, master layout `layouts/app.blade.php`, helper `public/js/api.js`, halaman CRUD `/suppliers`, manajemen branch/PR, tag rilis `uas-v1.0`, `README.md`, laporan teknis UAS, & paket LMS Edlink. |
+| 2 | **Nurianti Sine** | `SI2512010` | Full-Stack Auth, RBAC & Master Data Dev | Proteksi atribut sensitif `User`, alur token Laravel Sanctum, halaman `/login` & logout, halaman CRUD `/categories` & `/locations`, serta Feature Test autentikasi & proteksi role (`401`/`403`). |
+| 3 | **Muh. Akbar Sapar** | `SI2512001` | Core Full-Stack Dev (Katalog Barang & Mutasi Stok) | Perbaikan ENUM (`masuk`, `keluar`, `pindah`) & transfer parsial, halaman katalog `/items` (filter `?low_stock=1`), formulir dinamis `/mutations/create`, serta Feature Test transaksi mutasi & validasi stok kurang (`422`). |
+| 4 | **Marwah Akhiratul** | `SI2512008` | Full-Stack Dashboard/Laporan, QA Automation & Deployment Lead | Sinkronisasi Postman Collection UAS, verifikasi `php artisan test`, deployment publik (`APP_DEBUG=false`), halaman `/dashboard` & riwayat mutasi `/mutations`. |
+| 5 | **Muh. Farid Alfarizi H.** | `SI2512002` | Database, Query Optimization & Unit Testing Lead | Rekonsiliasi stok awal *seeder*, finalisasi ERD, optimasi query & pencegahan N+1 (`with(...)`), serta minimal 2 Unit Test logika perhitungan stok & `minimum_stock`. |
 
----
+### Ruang Lingkup & Fitur Utama (Milestone 2 — UAS)
 
-## Ruang Lingkup & Fitur Utama (Milestone 1 — UTS)
+1. **Autentikasi Token & Pembatasan Hak Akses (RBAC):**
+   - Login/logout berbasis **Laravel Sanctum** (`POST /api/login`, `POST /api/logout`) dengan token tersimpan di `localStorage` browser saat sesi aktif.
+   - Dua peran pengguna: **`admin`** (akses penuh data master & transaksi) dan **`petugas`** (akses baca data master, filter katalog, dan pencatatan mutasi harian).
+2. **Antarmuka Web Responsif (Blade + Bootstrap 5 + Fetch/Axios):**
+   - Master layout responsif (`resources/views/layouts/app.blade.php`) dengan navigasi desktop & seluler (*offcanvas*) serta helper terpusat `public/js/api.js`.
+   - Penerapan **4 kondisi UI wajib** pada setiap halaman API: *loading state*, *empty state*, *success state*, dan *error state* (`401` redirect `/login`, `403` akses ditolak, `404` tidak ditemukan, `422` validasi / stok kurang).
+3. **Manajemen Data Master (CRUD via Modal):**
+   - Kategori (`/categories`), Lokasi / Ruang Studio (`/locations`), Pemasok / Vendor (`/suppliers`), dan Katalog Perlengkapan (`/items`) dengan pencarian, filter kategori/lokasi, dan tab **Stok Menipis** (`?low_stock=1`).
+4. **Transaksi Mutasi Stok & Dashboard:**
+   - Mendukung mutasi **`masuk`**, **`keluar`**, dan **`pindah`** ruangan (validasi stok kurang `422 Unprocessable Entity` dan transaksi atomik `DB::transaction`).
+   - Halaman **Dashboard (`/dashboard`)** dan **Riwayat Mutasi (`/mutations`)**.
 
-1. **Autentikasi & Pembatasan Hak Akses (RBAC):**
-   * Endpoint `login` dan `logout` dengan verifikasi password ter-hash.
-   * Dua peran pengguna: **`admin`** (akses penuh data master dan transaksi) dan **`petugas`** (akses baca katalog/lokasi dan pencatatan mutasi harian).
-2. **Manajemen Data Master (CRUD):**
-   * **Kategori Perlengkapan (`categories`):** Pengelompokan alat studio (Kamera, Lensa, Lighting, Audio, Aksesori).
-   * **Lokasi / Ruang Studio (`locations`):** Titik penyimpanan alat (Gudang Utama, Studio Foto A, Studio Podcast/Audio).
-   * **Pemasok / Vendor (`suppliers`):** Daftar penyedia perlengkapan studio.
-   * **Perlengkapan Studio (`items`):** Katalog barang lengkap dengan kode SKU, jumlah stok saat ini, batas stok minimum, dan kondisi alat.
-3. **Transaksi Mutasi Stok (`stock_mutations`) & Aturan Bisnis:**
-   * Mendukung tiga jenis mutasi: **`masuk`**, **`keluar`**, dan **`pindah`** ruangan.
-   * **Validasi Kecukupan Stok:** Mutasi `keluar` dan `pindah` otomatis ditolak (`422 Unprocessable Entity`) apabila jumlah melebihi stok tersedia.
-   * **Transaksi Atomik (`DB::transaction`):** Setiap pencatatan mutasi otomatis memperbarui jumlah stok atau lokasi aktif barang secara konsisten.
-4. **Filter & Pelacakan Inventaris:**
-   * Filter daftar perlengkapan dengan stok menipis (`stock <= minimum_stock`) melalui parameter `?low_stock=1`.
-   * Pelacakan riwayat mutasi lengkap dengan informasi barang, lokasi asal/tujuan, pemasok, dan operator pemroses.
+### Prasyarat & Instalasi Lokal
 
----
-
-## Prasyarat Sistem
-
-Pastikan perangkat lokal Anda telah terpasang perangkat lunak berikut sebelum memulai instalasi:
-
-- **PHP** $\ge 8.2$ (beserta ekstensi standar Laravel seperti `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`)
-- **Composer** $\ge 2.x$
-- **MySQL** $\ge 8.0$ atau **MariaDB** $\ge 10.4$
-- **Git**
-- **Postman** (opsional, untuk pengujian API menggunakan koleksi yang tersedia)
-
----
-
-## Cara Setup & Menjalankan Aplikasi
-
-Ikuti langkah-langkah berikut untuk menyiapkan dan menjalankan proyek **SINAR** di lingkungan lokal:
-
-### 1. Clone Repositori
-```bash
+```powershell
 git clone https://github.com/najlaa-sr/SINAR.git
 cd SINAR
-```
-
-### 2. Instal Dependensi PHP
-```bash
 composer install
-```
-
-### 3. Konfigurasi File Environment (`.env`)
-Salin berkas `.env.example` menjadi `.env`, lalu buat *application key* Laravel:
-```bash
-cp .env.example .env
+npm install
+copy .env.example .env
 php artisan key:generate
-```
-*(Untuk pengguna Windows Command Prompt/PowerShell, Anda dapat menggunakan perintah `copy .env.example .env`)*
-
-### 4. Konfigurasi Database
-1. Buat database baru di MySQL/MariaDB (misalnya dengan nama `sinar_db`).
-2. Buka berkas `.env` dan sesuaikan pengaturan koneksi database Anda:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=sinar_db
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-
-### 5. Jalankan Migrasi & Seeder Database
-Jalankan perintah berikut untuk membuat seluruh tabel beserta data awal (*dummy* akun admin, petugas, kategori, lokasi, pemasok, dan barang studio):
-```bash
 php artisan migrate --seed
-```
-
-### 6. Jalankan Server Pengembangan Lokal
-```bash
+npm run build
 php artisan serve
 ```
-Aplikasi API akan berjalan secara default di alamat **`http://127.0.0.1:8000`**.
 
----
-
-## Akun Pengujian Default (Hasil Seeder)
-
-Setelah menjalankan `php artisan migrate --seed`, Anda dapat menguji endpoint login (`POST /api/login`) menggunakan kredensial berikut:
+### Akun Pengujian Default (Hasil Seeder)
 
 | Peran (*Role*) | Email | Password |
 | :--- | :--- | :--- |
 | **Admin** | `admin@sinar.local` | `password123` |
 | **Petugas** | `petugas@sinar.local` | `password123` |
 
-*(Sesuaikan kredensial di atas apabila Anda mengubah data pada berkas `database/seeders/`)*
+*(Jangan menyimpan kredensial database produksi, token Wasmer, atau file `.env` di repositori GitHub.)*
+
+### Pengujian Otomatis, Optimasi Query & Postman
+
+```powershell
+php artisan test
+```
+
+- **Unit Test (min. 2 test):** logika perhitungan stok (`masuk`/`keluar`/`pindah`) dan penentuan status stok menipis (`stock <= minimum_stock`).
+- **Feature Test (min. 4 test):** autentikasi login & token Sanctum, pembatasan hak akses `petugas` (`403`), validasi input & kegagalan stok kurang (`422`), serta transaksi mutasi stok *end-to-end* (`201`).
+- **Optimasi N+1:** eager loading `with(...)` pada `ItemController` (`category`, `location`) dan `StockMutationController` (`item`, `user`, `fromLocation`, `toLocation`, `supplier`).
+- **Postman:** impor `docs/SINAR_UAS_v1.0.postman_collection.json`, atur `base_url` (`http://127.0.0.1:8000` atau `https://sinar-inventaris.wasmer.app`), jalankan `Auth > Login`, lalu uji seluruh folder.
+
+### Ringkasan Deployment Produksi (Wasmer Edge + TiDB Cloud)
+
+- **Hosting Publik:** `https://sinar-inventaris.wasmer.app`, `APP_ENV=production`, `APP_DEBUG=false`.
+- **Database Produksi:** TiDB Cloud Serverless (`sinar`, port `4000`) dengan koneksi TLS/SSL (`Pdo\Mysql::ATTR_SSL_CA` pada `config/database.php` — commit `7e06bf5`).
+- **Konfigurasi Build:** `app.yaml` (`app_id: da_nzrI7tJUJbve`, commit `5bce10b`), PHP `8.3.29`, Laravel `13.43`, Symfony `7.4.x` (commit `d6a2704`).
+- **Status Migrasi:** 12 migrasi inti (`users`, `cache`, `jobs`, `categories`, `locations`, `suppliers`, `items`, `stock_mutations`, `personal_access_tokens`, `item_location_stocks`) dan `db:seed --force` telah dijalankan ke database produksi `sinar`.
 
 ---
-
-## Pengujian API Menggunakan Postman
-
-1. Impor berkas koleksi **`SINAR_Tahap_6.postman_collection.json`** ke dalam Postman.
-2. Pada tab **Variables** koleksi, pastikan `base_url` bernilai `http://127.0.0.1:8000`.
-3. Jalankan request **`Auth > Login`** untuk mendapatkan *Bearer Token* Sanctum (token akan otomatis tersimpan ke variabel koleksi `{{token}}`).
-4. Jalankan request lainnya pada folder **Items**, **Categories**, **Locations**, **Suppliers**, dan **Mutations**.
-
----
-
-## Teknologi yang Digunakan
-
-* **Back-End Framework:** Laravel (PHP)
-* **ORM:** Eloquent ORM
-* **Basis Data:** MySQL / MariaDB
-* **Pengujian API:** Postman Collection
-* **Version Control:** Git & GitHub (Single Branch Workflow: `main`)
 
 ## Dokumentasi Proyek
 
-- [Logbook Kontribusi Anggota & Catatan AI (Milestone 1 - UTS)](docs/logbook.md)
+- [Laporan Teknis & Dokumentasi UAS — Aplikasi SINAR](docs/laporan_uas_sinar.md)
+- [Logbook Kontribusi Anggota & Catatan AI (Milestone 1 & 2 - UTS & UAS)](docs/logbook_proyek_sinar_uts_uas.md)
 - [Entity Relationship Diagram (ERD) & Skema Database](docs/erd.md)
 - [Koleksi Postman API Tahap 6 (21 Endpoints)](SINAR_Tahap_6.postman_collection.json)
+- [Koleksi Postman API UAS](docs/SINAR_UAS_v1.0.postman_collection.json)
